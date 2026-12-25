@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kolon Donatı Pursantaj & Aralık Kontrolü</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --primary: #0f172a;
+      --accent: #2563eb;
+      --ok-bg: #dcfce7;
+      --ok-fg: #166534;
+      --warn-bg: #fef9c3;
+      --warn-fg: #854d0e;
+      --err-bg: #fee2e2;
+      --err-fg: #991b1b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 12px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      display: grid;
+      gap: 12px;
+    }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 16px;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    header h1 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    header span {
+      font-size: 0.78rem;
+      color: #cbd5e1;
+    }
+
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .grid-main {
+        grid-template-columns: 1.15fr 0.85fr;
+        align-items: start;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 14px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+
+    .card-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .field small {
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    input, select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.15s;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .section-sep {
+      margin: 12px 0 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #475569;
+    }
+
+    .results-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .res-item {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #f8fafc;
+    }
+
+    .res-label {
+      font-size: 0.8rem;
+      color: #475569;
+      font-weight: 600;
+    }
+
+    .res-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .res-val-wrap {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .res-val {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .badge {
+      display: inline-block;
+      margin-top: 3px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+
+    .badge-ok { background: var(--ok-bg); color: var(--ok-fg); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn-fg); }
+    .badge-err { background: var(--err-bg); color: var(--err-fg); }
+
+    .notes-box {
+      margin-top: 10px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .note {
+      font-size: 0.78rem;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border-left: 3px solid transparent;
+    }
+
+    .note-ok { background: #f0fdf4; border-left-color: #22c55e; color: #166534; }
+    .note-warn { background: #fefce8; border-left-color: #eab308; color: #854d0e; }
+    .note-err { background: #fef2f2; border-left-color: #ef4444; color: #991b1b; }
+
+    .svg-wrap {
+      margin-top: 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    svg {
+      width: 100%;
+      max-width: 280px;
+      height: auto;
+      display: block;
+    }
+
+    .legend {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 6px;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
+    .btn-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 10px;
+    }
+
+    button {
+      background: #e2e8f0;
+      color: #1e293b;
+      border: none;
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #cbd5e1;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Kolon Donatı Pursantaj & Aralık Kontrolü</h1>
+      <span>TBDY / TS 500 Pratik Ön Kontrol</span>
+    </header>
+
+    <div class="grid-main">
+      <!-- GİRDİLER -->
+      <div class="card">
+        <div class="card-title">1. Kesit ve Donatı Parametreleri</div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="b_cm">Kısa Kenar b (cm)</label>
+            <input type="number" id="b_cm" value="30" min="15" step="1" />
+          </div>
+          <div class="field">
+            <label for="h_cm">Uzun Kenar h (cm)</label>
+            <input type="number" id="h_cm" value="60" min="15" step="1" />
+          </div>
+          <div class="field">
+            <label for="cover_mm">Net Paspayı (mm)</label>
+            <input type="number" id="cover_mm" value="25" min="10" step="5" />
+          </div>
+          <div class="field">
+            <label for="tie_dia">Etriye Çapı Ø (mm)</label>
+            <select id="tie_dia">
+              <option value="8" selected>Ø8</option>
+              <option value="10">Ø10</option>
+              <option value="12">Ø12</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="section-sep">Boyuna Donatı Düzeni (Dikdörtgen Kesit)</div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="corner_cnt">Köşe Donatı Adedi (Toplam)</label>
+            <input type="number" id="corner_cnt" value="4" min="4" max="4" readonly />
+            <small>Dikdörtgen kesitte sabit 4 köşe</small>
+          </div>
+          <div class="field">
+            <label for="corner_dia">Köşe Donatı Çapı Ø (mm)</label>
+            <select id="corner_dia">
+              <option value="12">Ø12</option>
+              <option value="14" selected>Ø14</option>
+              <option value="16">Ø16</option>
+              <option value="18">Ø18</option>
+              <option value="20">Ø20</option>
+              <option value="22">Ø22</option>
+              <option value="25">Ø25</option>
+              <option value="26">Ø26</option>
+              <option value="28">Ø28</option>
+              <option value="32">Ø32</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="b_mid_cnt">Kısa Kenar Ara Donatı (Tek Yüz)</label>
+            <input type="number" id="b_mid_cnt" value="1" min="0" max="20" step="1" />
+            <small>Karşılıklı iki yüze eşit uygulanır</small>
+          </div>
+          <div class="field">
+            <label for="b_mid_dia">Kısa Kenar Ara Çapı Ø (mm)</label>
+            <select id="b_mid_dia">
+              <option value="12">Ø12</option>
+              <option value="14" selected>Ø14</option>
+              <option value="16">Ø16</option>
+              <option value="18">Ø18</option>
+              <option value="20">Ø20</option>
+              <option value="22">Ø22</option>
+              <option value="25">Ø25</option>
+              <option value="26">Ø26</option>
+              <option value="28">Ø28</option>
+              <option value="32">Ø32</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="h_mid_cnt">Uzun Kenar Ara Donatı (Tek Yüz)</label>
+            <input type="number" id="h_mid_cnt" value="2" min="0" max="30" step="1" />
+            <small>Karşılıklı iki yüze eşit uygulanır</small>
+          </div>
+          <div class="field">
+            <label for="h_mid_dia">Uzun Kenar Ara Çapı Ø (mm)</label>
+            <select id="h_mid_dia">
+              <option value="12">Ø12</option>
+              <option value="14" selected>Ø14</option>
+              <option value="16">Ø16</option>
+              <option value="18">Ø18</option>
+              <option value="20">Ø20</option>
+              <option value="22">Ø22</option>
+              <option value="25">Ø25</option>
+              <option value="26">Ø26</option>
+              <option value="28">Ø28</option>
+              <option value="32">Ø32</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="section-sep">Yönetmelik ve Betonaj Sınır Parametreleri</div>
+
+        <div class="form-grid-3">
+          <div class="field">
+            <label for="rho_min">Min Pursantaj (%)</label>
+            <input type="number" id="rho_min" value="1.0" min="0.1" step="0.1" />
+          </div>
+          <div class="field">
+            <label for="rho_max">Max Pursantaj (%)</label>
+            <select id="rho_max">
+              <option value="4.0" selected>%4.0 (Normal Kesit)</option>
+              <option value="6.0">%6.0 (Bindirme Bölgesi)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="d_max">Max Agrega D_max (mm)</label>
+            <input type="number" id="d_max" value="16" min="8" step="1" />
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" id="reset_btn">Varsayılanlara Sıfırla</button>
+        </div>
+      </div>
+
+      <!-- SONUÇLAR VE KESİT -->
+      <div class="card">
+        <div class="card-title">2. Kontrol Sonuçları & Kesit Önizleme</div>
+
+        <div class="results-list">
+          <div class="res-item">
+            <div>
+              <div class="res-label">Toplam Boyuna Donatı</div>
+              <div class="res-sub" id="rebar_summary">-</div>
+            </div>
+            <div class="res-val-wrap">
+              <div class="res-val" id="total_as">-</div>
+              <div class="res-sub" id="section_ac">-</div>
+            </div>
+          </div>
+
+          <div class="res-item">
+            <div>
+              <div class="res-label">Donatı Pursantajı (ρ)</div>
+              <div class="res-sub" id="rho_limits">-</div>
+            </div>
+            <div class="res-val-wrap">
+              <div class="res-val" id="rho_val">-</div>
+              <span class="badge" id="rho_badge">-</span>
+            </div>
+          </div>
+
+          <div class="res-item">
+            <div>
+              <div class="res-label">Kısa Kenar Net Aralık (b yönü)</div>
+              <div class="res-sub" id="b_cc_info">-</div>
+            </div>
+            <div class="res-val-wrap">
+              <div class="res-val" id="b_clear_val">-</div>
+              <span class="badge" id="b_badge">-</span>
+            </div>
+          </div>
+
+          <div class="res-item">
+            <div>
+              <div class="res-label">Uzun Kenar Net Aralık (h yönü)</div>
+              <div class="res-sub" id="h_cc_info">-</div>
+            </div>
+            <div class="res-val-wrap">
+              <div class="res-val" id="h_clear_val">-</div>
+              <span class="badge" id="h_badge">-</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="notes-box" id="notes_box"></div>
+
+        <div class="svg-wrap">
+          <svg id="sec_svg" viewBox="0 0 280 280" aria-label="Kolon kesit şeması"></svg>
+          <div class="legend">
+            <span><i class="dot" style="background:#dc2626"></i>Köşe Donatısı</span>
+            <span><i class="dot" style="background:#2563eb"></i>Kısa Kenar Ara</span>
+            <span><i class="dot" style="background:#059669"></i>Uzun Kenar Ara</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ids = [
+      "b_cm", "h_cm", "cover_mm", "tie_dia",
+      "corner_dia", "b_mid_cnt", "b_mid_dia",
+      "h_mid_cnt", "h_mid_dia", "rho_min", "rho_max", "d_max"
+    ];
+
+    function areaMm2(dia) {
+      return Math.PI * Math.pow(dia / 2, 2);
+    }
+
+    function setBadge(el, text, type) {
+      el.textContent = text;
+      el.className = "badge badge-" + type;
+    }
+
+    function calculate() {
+      const b_cm = Math.max(10, parseFloat(document.getElementById("b_cm").value) || 0);
+      const h_cm = Math.max(10, parseFloat(document.getElementById("h_cm").value) || 0);
+      const cover = Math.max(0, parseFloat(document.getElementById("cover_mm").value) || 0);
+      const tieDia = parseFloat(document.getElementById("tie_dia").value) || 10;
+
+      const cornerDia = parseFloat(document.getElementById("corner_dia").value) || 16;
+      const bMidCnt = Math.max(0, parseInt(document.getElementById("b_mid_cnt").value, 10) || 0);
+      const bMidDia = parseFloat(document.getElementById("b_mid_dia").value) || 16;
+      const hMidCnt = Math.max(0, parseInt(document.getElementById("h_mid_cnt").value, 10) || 0);
+      const hMidDia = parseFloat(document.getElementById("h_mid_dia").value) || 16;
+
+      const rhoMin = parseFloat(document.getElementById("rho_min").value) || 1.0;
+      const rhoMax = parseFloat(document.getElementById("rho_max").value) || 4.0;
+      const dMax = parseFloat(document.getElementById("d_max").value) || 16;
+
+      const b_mm = b_cm * 10;
+      const h_mm = h_cm * 10;
+      const Ac_mm2 = b_mm * h_mm;
+      const Ac_cm2 = b_cm * h_cm;
+
+      // Toplam donatı hesabı (4 köşe + 2*kısa kenar ara + 2*uzun kenar ara)
+      const totalBars = 4 + 2 * bMidCnt + 2 * hMidCnt;
+      const As_mm2 =
+        4 * areaMm2(cornerDia) +
+        2 * bMidCnt * areaMm2(bMidDia) +
+        2 * hMidCnt * areaMm2(hMidDia);
+      const As_cm2 = As_mm2 / 100;
+
+      const rhoPct = (As_mm2 / Ac_mm2) * 100;
+
+      // En büyük boyuna donatı çapı
+      const activeDias = [cornerDia];
+      if (bMidCnt > 0) activeDias.push(bMidDia);
+      if (hMidCnt > 0) activeDias.push(hMidDia);
+      const maxLongDia = Math.max(...activeDias);
+
+      // Minimum temiz net mesafe kriteri: max(25 mm, maxLongDia, 1.33 * dMax)
+      const minClearReq = Math.max(25, maxLongDia, 1.33 * dMax);
+
+      // Kısa kenar (b) boyunca temiz net mesafe
+      // İç etriye yüzleri arası net mesafe = b_mm - 2*cover - 2*tieDia
+      // Bu aralıkta 2 köşe donatısı (cornerDia) ve bMidCnt adet ara donatı (bMidDia) yer alır.
+      const coreB = b_mm - 2 * cover - 2 * tieDia;
+      const spacesB = bMidCnt + 1;
+      const clearB = (coreB - 2 * cornerDia - bMidCnt * bMidDia) / spacesB;
+      const ccB = (b_mm - 2 * cover - 2 * tieDia - cornerDia) / spacesB;
+
+      // Uzun kenar (h) boyunca temiz net mesafe
+      const coreH = h_mm - 2 * cover - 2 * tieDia;
+      const spacesH = hMidCnt + 1;
+      const clearH = (coreH - 2 * cornerDia - hMidCnt * hMidDia) / spacesH;
+      const ccH = (h_mm - 2 * cover - 2 * tieDia - cornerDia) / spacesH;
+
+      // Özet metni
+      let parts = [`4Ø${cornerDia}`];
+      if (bMidCnt > 0) parts.push(`${2 * bMidCnt}Ø${bMidDia} (kısa)`);
+      if (hMidCnt > 0) parts.push(`${2 * hMidCnt}Ø${hMidDia} (uzun)`);
+
+      document.getElementById("rebar_summary").textContent = `${totalBars} adet: ${parts.join(" + ")}`;
+      document.getElementById("total_as").textContent = `${As_cm2.toFixed(2)} cm²`;
+      document.getElementById("section_ac").textContent = `Ac = ${Ac_cm2.toFixed(0)} cm² (${Math.round(As_mm2)} mm²)`;
+
+      // Pursantaj sonuçları
+      document.getElementById("rho_val").textContent = `%${rhoPct.toFixed(2)}`;
+      document.getElementById("rho_limits").textContent = `Sınır: %${rhoMin.toFixed(1)} – %${rhoMax.toFixed(1)}`;
+      const rhoBadge = document.getElementById("rho_badge");
+      if (rhoPct < rhoMin) {
+        setBadge(rhoBadge, "MİN ALTINDA", "err");
+      } else if (rhoPct > rhoMax) {
+        setBadge(rhoBadge, "MAX AŞIMI", "err");
+      } else if (rhoPct > rhoMax * 0.9) {
+        setBadge(rhoBadge, "SINIRA YAKIN", "warn");
+      } else {
+        setBadge(rhoBadge, "UYGUN", "ok");
+      }
+
+      // Kısa kenar sonuçları
+      document.getElementById("b_clear_val").textContent = `${clearB.toFixed(1)} mm`;
+      document.getElementById("b_cc_info").textContent = `Aks aralığı ≈ ${ccB.toFixed(0)} mm | Min ≥ ${minClearReq.toFixed(1)} mm`;
+      const bBadge = document.getElementById("b_badge");
+      if (clearB < minClearReq) {
+        setBadge(bBadge, "SIKIŞIK / YETERSİZ", "err");
+      } else if (clearB > 250) {
+        setBadge(bBadge, "GENİŞ (ÇİROZ KONTROL)", "warn");
+      } else {
+        setBadge(bBadge, "UYGUN", "ok");
+      }
+
+      // Uzun kenar sonuçları
+      document.getElementById("h_clear_val").textContent = `${clearH.toFixed(1)} mm`;
+      document.getElementById("h_cc_info").textContent = `Aks aralığı ≈ ${ccH.toFixed(0)} mm | Min ≥ ${minClearReq.toFixed(1)} mm`;
+      const hBadge = document.getElementById("h_badge");
+      if (clearH < minClearReq) {
+        setBadge(hBadge, "SIKIŞIK / YETERSİZ", "err");
+      } else if (clearH > 250) {
+        setBadge(hBadge, "GENİŞ (ÇİROZ KONTROL)", "warn");
+      } else {
+        setBadge(hBadge, "UYGUN", "ok");
+      }
+
+      // Mühendislik uyarı notları
+      const notes = [];
+      if (rhoPct < rhoMin) {
+        notes.push({ type: "err", text: `Pursantaj (%${rhoPct.toFixed(2)}) minimum sınırın (%${rhoMin.toFixed(1)}) altında. Donatı artırılmalı.` });
+      } else if (rhoPct > rhoMax) {
+        notes.push({ type: "err", text: `Pursantaj (%${rhoPct.toFixed(2)}) maksimum sınırı (%${rhoMax.toFixed(1)}) aşıyor. Kesit büyütülmeli veya donatı azaltılmalı.` });
+      }
+
+      if (clearB < minClearReq || clearH < minClearReq) {
+        notes.push({
+          type: "err",
+          text: `Donatılar arası temiz net mesafe min ${minClearReq.toFixed(1)} mm (max[25 mm, Ø${maxLongDia}, 1.33×${dMax} mm]) koşulunu sağlamıyor. Beton yerleşimi ve vibratör geçişi riskli; bindirme bölgesinde sıkışma daha da artacaktır.`
+        });
+      }
+
+      // Etriye / çiroz kolları arası mesafe hatırlatması (TBDY 25*fi_etriye genel hatırlatması)
+      const maxTieLegSpacing = 25 * tieDia;
+      if (ccB > maxTieLegSpacing || ccH > maxTieLegSpacing) {
+        notes.push({
+          type: "warn",
+          text: `Boyuna donatılar arası aks mesafesi 25×Ø${tieDia} = ${maxTieLegSpacing} mm değerini aşıyor; ara donatı/çiroz veya etriye kolu düzenini yönetmeliğe göre kontrol edin.`
+        });
+      }
+
+      if (notes.length === 0) {
+        notes.push({
+          type: "ok",
+          text: `Pursantaj ve tek sıralı net donatı aralıkları belirlenen sınırlar içinde. Bindirme bölgeleri ve etriye/çiroz kanca detaylarını ayrıca doğrulayın.`
+        });
+      }
+
+      const notesBox = document.getElementById("notes_box");
+      notesBox.innerHTML = notes
+        .map(n => `<div class="note note-${n.type}">${n.text}</div>`)
+        .join("");
+
+      drawSection({
+        b_mm, h_mm, cover, tieDia,
+        cornerDia, bMidCnt, bMidDia, hMidCnt, hMidDia
+      });
+    }
+
+    function drawSection(p) {
+      const svg = document.getElementById("sec_svg");
+      const viewSize = 280;
+      const pad = 34;
+      const maxDraw = viewSize - 2 * pad;
+
+      const scale = Math.min(maxDraw / p.b_mm, maxDraw / p.h_mm);
+      const w = p.b_mm * scale;
+      const h = p.h_mm * scale;
+      const x0 = (viewSize - w) / 2;
+      const y0 = (viewSize - h) / 2;
+
+      const covPx = p.cover * scale;
+      const tiePx = Math.max(1.5, p.tieDia * scale);
+
+      const tieX = x0 + covPx + tiePx / 2;
+      const tieY = y0 + covPx + tiePx / 2;
+      const tieW = Math.max(4, w - 2 * covPx - tiePx);
+      const tieH = Math.max(4, h - 2 * covPx - tiePx);
+
+      // Köşe merkezleri
+      const rCorner = Math.max(3, (p.cornerDia / 2) * scale);
+      const cxL = x0 + covPx + tiePx + rCorner;
+      const cxR = x0 + w - covPx - tiePx - rCorner;
+      const cyT = y0 + covPx + tiePx + rCorner;
+      const cyB = y0 + h - covPx - tiePx - rCorner;
+
+      let barsSvg = "";
+
+      // 4 köşe donatısı
+      const corners = [
+        [cxL, cyT], [cxR, cyT], [cxL, cyB], [cxR, cyB]
+      ];
+      for (const [cx, cy] of corners) {
+        barsSvg += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${rCorner.toFixed(1)}" fill="#dc2626" />`;
+      }
+
+      // Kısa kenar ara donatıları (üst ve alt kenar)
+      if (p.bMidCnt > 0) {
+        const rB = Math.max(2.5, (p.bMidDia / 2) * scale);
+        for (let i = 1; i <= p.bMidCnt; i++) {
+          const t = i / (p.bMidCnt + 1);
+          const cx = cxL + t * (cxR - cxL);
+          barsSvg += `<circle cx="${cx.toFixed(1)}" cy="${cyT.toFixed(1)}" r="${rB.toFixed(1)}" fill="#2563eb" />`;
+          barsSvg += `<circle cx="${cx.toFixed(1)}" cy="${cyB.toFixed(1)}" r="${rB.toFixed(1)}" fill="#2563eb" />`;
+        }
+      }
+
+      // Uzun kenar ara donatıları (sol ve sağ kenar)
+      if (p.hMidCnt > 0) {
+        const rH = Math.max(2.5, (p.hMidDia / 2) * scale);
+        for (let i = 1; i <= p.hMidCnt; i++) {
+          const t = i / (p.hMidCnt + 1);
+          const cy = cyT + t * (cyB - cyT);
+          barsSvg += `<circle cx="${cxL.toFixed(1)}" cy="${cy.toFixed(1)}" r="${rH.toFixed(1)}" fill="#059669" />`;
+          barsSvg += `<circle cx="${cxR.toFixed(1)}" cy="${cy.toFixed(1)}" r="${rH.toFixed(1)}" fill="#059669" />`;
+        }
+      }
+
+      svg.innerHTML = `
+        <!-- Beton kesit -->
+        <rect x="${x0.toFixed(1)}" y="${y0.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}"
+              fill="#e2e8f0" stroke="#334155" stroke-width="1.8" rx="2" />
+        <!-- Etriye -->
+        <rect x="${tieX.toFixed(1)}" y="${tieY.toFixed(1)}" width="${tieW.toFixed(1)}" height="${tieH.toFixed(1)}"
+              fill="none" stroke="#0f172a" stroke-width="${tiePx.toFixed(1)}" rx="4" />
+        <!-- Boyuna donatılar -->
+        ${barsSvg}
+        <!-- Boyut etiketleri -->
+        <text x="${(viewSize / 2).toFixed(1)}" y="${(y0 - 8).toFixed(1)}" text-anchor="middle"
+              font-size="11" font-weight="600" fill="#334155">b = ${(p.b_mm / 10).toFixed(0)} cm</text>
+        <text x="${(x0 + w + 10).toFixed(1)}" y="${(viewSize / 2).toFixed(1)}" text-anchor="start"
+              dominant-baseline="middle" font-size="11" font-weight="600" fill="#334155">h = ${(p.h_mm / 10).toFixed(0)} cm</text>
+      `;
+    }
+
+    ids.forEach(id => {
+      document.getElementById(id).addEventListener("input", calculate);
+      document.getElementById(id).addEventListener("change", calculate);
+    });
+
+    document.getElementById("reset_btn").addEventListener("click", () => {
+      document.getElementById("b_cm").value = 30;
+      document.getElementById("h_cm").value = 60;
+      document.getElementById("cover_mm").value = 30;
+      document.getElementById("tie_dia").value = 10;
+      document.getElementById("corner_dia").value = 16;
+      document.getElementById("b_mid_cnt").value = 1;
+      document.getElementById("b_mid_dia").value = 16;
+      document.getElementById("h_mid_cnt").value = 2;
+      document.getElementById("h_mid_dia").value = 16;
+      document.getElementById("rho_min").value = 1.0;
+      document.getElementById("rho_max").value = 4.0;
+      document.getElementById("d_max").value = 16;
+      calculate();
+    });
+
+    calculate();
+  </script>
+</body>
+</html>
