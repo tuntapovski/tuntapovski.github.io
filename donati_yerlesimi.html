@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Donatı Adedi &amp; Yerleşim Hesaplayıcı</title>
+  <style>
+    /* Minimalist, yüksek kontrastlı ve sistem temasına duyarlı tasarım değişkenleri */
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-subtle: #64748b;
+      --accent: #0f172a;
+      --accent-fg: #ffffff;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --ok: #059669;
+      --ok-soft: #ecfdf5;
+      --concrete: #e2e8f0;
+      --concrete-stroke: #64748b;
+      --cover-fill: rgba(37, 99, 235, 0.08);
+      --rebar-fill: #1e293b;
+      --rebar-stroke: #0f172a;
+      --dim-line: #2563eb;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1120;
+        --surface: #111827;
+        --surface-alt: #1e293b;
+        --border: #1e293b;
+        --border-strong: #334155;
+        --text: #f8fafc;
+        --text-muted: #cbd5e1;
+        --text-subtle: #94a3b8;
+        --accent: #f8fafc;
+        --accent-fg: #0f172a;
+        --primary: #3b82f6;
+        --primary-soft: rgba(59, 130, 246, 0.14);
+        --danger: #f87171;
+        --danger-soft: rgba(248, 113, 113, 0.14);
+        --warn: #fbbf24;
+        --warn-soft: rgba(251, 191, 36, 0.14);
+        --ok: #34d399;
+        --ok-soft: rgba(52, 211, 153, 0.14);
+        --concrete: #1e293b;
+        --concrete-stroke: #64748b;
+        --cover-fill: rgba(59, 130, 246, 0.15);
+        --rebar-fill: #e2e8f0;
+        --rebar-stroke: #ffffff;
+        --dim-line: #60a5fa;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 4px 2px;
+    }
+
+    header h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      font-size: 0.85rem;
+      color: var(--text-subtle);
+      margin-top: 2px;
+    }
+
+    .btn-ghost {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-ghost:active {
+      transform: scale(0.98);
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface-alt);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Form Grid - Mobil öncelikli */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 480px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .field label span.unit {
+      font-weight: 500;
+      color: var(--text-subtle);
+      font-size: 0.76rem;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    input[type="number"],
+    select {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface-alt);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input[type="number"]:focus,
+    select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+      background: var(--surface);
+    }
+
+    /* Aralık tipi seçici (Segmented control) */
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 3px;
+      min-height: 44px;
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      padding: 6px 8px;
+      transition: all 0.15s ease;
+    }
+
+    .segmented button.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Özet Sonuç Şeridi */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 520px) {
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stat-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .stat-box.highlight {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-subtle);
+    }
+
+    .stat-value {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .stat-box.highlight .stat-value {
+      color: var(--primary);
+    }
+
+    .stat-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    /* Uyarı / Durum Kutusu */
+    .alert {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      font-weight: 500;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      border: 1px solid transparent;
+    }
+
+    .alert.ok {
+      background: var(--ok-soft);
+      color: var(--ok);
+      border-color: rgba(5, 150, 105, 0.25);
+    }
+
+    .alert.warn {
+      background: var(--warn-soft);
+      color: var(--warn);
+      border-color: rgba(217, 119, 6, 0.25);
+    }
+
+    .alert.danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: rgba(220, 38, 38, 0.25);
+    }
+
+    /* SVG Şekil Alanı */
+    .drawing-wrap {
+      width: 100%;
+      overflow: hidden;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+
+    svg#rebarSvg {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 10px;
+      font-size: 0.76rem;
+      color: var(--text-subtle);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    /* Adım Adım Hesap Listesi */
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .step {
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+    }
+
+    .step-header {
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .step-formula {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      background: var(--surface);
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      margin-top: 4px;
+      overflow-x: auto;
+    }
+
+    .step-formula strong {
+      color: var(--primary);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--accent);
+      color: var(--accent-fg);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Donatı Yerleşim Hesaplayıcı</h1>
+        <p>Uzunluk ve paspayına göre minimum donatı adedi, net aralık ve kesit çizimi</p>
+      </div>
+      <button type="button" class="btn-ghost" id="resetBtn" title="Varsayılan değerlere dön">Sıfırla</button>
+    </header>
+
+    <!-- Girdi Kartı -->
+    <section class="card" aria-label="Girdi Parametreleri">
+      <div class="card-title">
+        <span>1. Kesit &amp; Donatı Bilgileri</span>
+        <span>Birim: cm / mm</span>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="lengthInput">
+            <span>Toplam Uzunluk (L)</span>
+            <span class="unit">cm</span>
+          </label>
+          <div class="input-wrap">
+            <input type="number" id="lengthInput" value="120" min="5" step="0.5" inputmode="decimal" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="coverInput">
+            <span>Paspayı (c) — Tek Taraf</span>
+            <span class="unit">cm</span>
+          </label>
+          <div class="input-wrap">
+            <input type="number" id="coverInput" value="2" min="0" max="50" step="0.1" inputmode="decimal" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="diameterSelect">
+            <span>Donatı Çapı (Ø)</span>
+            <span class="unit">mm</span>
+          </label>
+          <div class="input-wrap">
+            <select id="diameterSelect">
+              <option value="8">Ø8 mm</option>
+              <option value="10">Ø10 mm</option>
+              <option value="12" selected>Ø12 mm</option>
+              <option value="14">Ø14 mm</option>
+              <option value="16">Ø16 mm</option>
+              <option value="18">Ø18 mm</option>
+              <option value="20">Ø20 mm</option>
+              <option value="22">Ø22 mm</option>
+              <option value="25">Ø25 mm</option>
+              <option value="26">Ø26 mm</option>
+              <option value="28">Ø28 mm</option>
+              <option value="32">Ø32 mm</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="maxSpacingInput">
+            <span>Maksimum İzin Verilen Aralık</span>
+            <span class="unit">cm</span>
+          </label>
+          <div class="input-wrap">
+            <input type="number" id="maxSpacingInput" value="15" min="1" max="200" step="0.5" inputmode="decimal" />
+          </div>
+        </div>
+
+        <div class="field" style="grid-column: 1 / -1;">
+          <label>
+            <span>Aralık Tanımı (Kriter)</span>
+            <span class="unit">TS 500 / TBDY 2018</span>
+          </label>
+          <div class="segmented" role="group" aria-label="Aralık Tanımı">
+            <button type="button" id="modeClearBtn" class="active" data-mode="clear">Net Aralık (a) — Yüzden Yüze</button>
+            <button type="button" id="modeCenterBtn" data-mode="center">Aks Aralığı (s) — Merkezden Merkeze</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sonuç Özeti -->
+    <section class="card" aria-label="Hesap Özeti">
+      <div class="card-title">
+        <span>2. Hesap Sonucu</span>
+        <button type="button" class="btn-ghost" id="copyBtn" style="padding: 4px 10px; font-size: 0.74rem;">Özeti Kopyala</button>
+      </div>
+
+      <div class="summary-grid">
+        <div class="stat-box highlight">
+          <span class="stat-label">Gerekli Donatı Adedi</span>
+          <span class="stat-value" id="resCount">4 adet</span>
+          <span class="stat-sub" id="resRebarLabel">4 Ø12 (3 aralık)</span>
+        </div>
+
+        <div class="stat-box">
+          <span class="stat-label">Kalan Net Uzunluk (L<sub>net</sub>)</span>
+          <span class="stat-value" id="resNetLen">44.00 cm</span>
+          <span class="stat-sub" id="resCoverSub">50 - 2×3.0 cm paspayı</span>
+        </div>
+
+        <div class="stat-box">
+          <span class="stat-label">Oluşan Gerçek Aralık</span>
+          <span class="stat-value" id="resActualSpacing">13.07 cm</span>
+          <span class="stat-sub" id="resCenterSpacingSub">Aks aralığı (s): 14.27 cm</span>
+        </div>
+      </div>
+
+      <div id="statusAlert" class="alert ok" role="status"></div>
+    </section>
+
+    <!-- Dinamik Teknik Çizim -->
+    <section class="card" aria-label="Kesit Yerleşim Çizimi">
+      <div class="card-title">
+        <span>3. Ölçekli Kesit / Yerleşim Şeması</span>
+        <span id="scaleInfo">Ölçekli Görünüm</span>
+      </div>
+
+      <div class="drawing-wrap">
+        <svg id="rebarSvg" viewBox="0 0 700 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Donatı yerleşim teknik çizimi"></svg>
+      </div>
+
+      <div class="legend">
+        <div class="legend-item">
+          <span class="swatch" style="background: var(--cover-fill); border: 1px dashed var(--dim-line);"></span>
+          <span>Paspayı Bölgesi (c)</span>
+        </div>
+        <div class="legend-item">
+          <span class="swatch" style="background: var(--rebar-fill); border-radius: 50%;"></span>
+          <span>Boyuna Donatı (Ø)</span>
+        </div>
+        <div class="legend-item">
+          <span class="swatch" style="background: var(--dim-line); height: 2px;"></span>
+          <span>Ölçü &amp; Aralık Çizgileri</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Adım Adım Açık Hesap -->
+    <section class="card" aria-label="Adım Adım Hesaplama">
+      <div class="card-title">
+        <span>4. Adım Adım Açık Hesap Dökümü</span>
+        <span>Formül &amp; Sayısal Değerler</span>
+      </div>
+
+      <div class="steps" id="stepsContainer"></div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast">Hesap özeti panoya kopyalandı</div>
+
+  <script>
+    (function () {
+      // DOM Elemanları
+      const lengthInput = document.getElementById("lengthInput");
+      const coverInput = document.getElementById("coverInput");
+      const diameterSelect = document.getElementById("diameterSelect");
+      const maxSpacingInput = document.getElementById("maxSpacingInput");
+      const modeClearBtn = document.getElementById("modeClearBtn");
+      const modeCenterBtn = document.getElementById("modeCenterBtn");
+      const resetBtn = document.getElementById("resetBtn");
+      const copyBtn = document.getElementById("copyBtn");
+
+      const resCount = document.getElementById("resCount");
+      const resRebarLabel = document.getElementById("resRebarLabel");
+      const resNetLen = document.getElementById("resNetLen");
+      const resCoverSub = document.getElementById("resCoverSub");
+      const resActualSpacing = document.getElementById("resActualSpacing");
+      const resCenterSpacingSub = document.getElementById("resCenterSpacingSub");
+      const statusAlert = document.getElementById("statusAlert");
+      const stepsContainer = document.getElementById("stepsContainer");
+      const svg = document.getElementById("rebarSvg");
+      const toast = document.getElementById("toast");
+
+      let spacingMode = "clear"; // "clear" (net aralık a) veya "center" (aks aralığı s)
+      let lastSummaryText = "";
+
+      // Sayı biçimlendirme yardımcısı
+      function fmt(num, digits = 2) {
+        if (!Number.isFinite(num)) return "-";
+        return Number(num.toFixed(digits)).toString();
+      }
+
+      // Bildirim gösterme
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toast.classList.remove("show"), 2200);
+      }
+
+      // SVG yardımcı oluşturucu
+      function createSvgEl(tag, attrs = {}) {
+        const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          el.setAttribute(k, v);
+        }
+        return el;
+      }
+
+      // Ana hesaplama ve render fonksiyonu
+      function calculateAndRender() {
+        const L = parseFloat(lengthInput.value);
+        const c = parseFloat(coverInput.value);
+        const d_mm = parseFloat(diameterSelect.value);
+        const d_cm = d_mm / 10; // mm -> cm
+        const maxS = parseFloat(maxSpacingInput.value);
+
+        // Geçersiz girdi kontrolü
+        if (isNaN(L) || isNaN(c) || isNaN(d_mm) || isNaN(maxS) || L <= 0 || c < 0 || maxS <= 0) {
+          renderInvalid("Lütfen tüm alanlara geçerli pozitif sayısal değerler giriniz.");
+          return;
+        }
+
+        // 1. Adım: Paspayları çıkarıldıktan sonra kalan net kısım
+        const totalCover = 2 * c;
+        const L_net = L - totalCover;
+
+        if (L_net <= d_cm) {
+          renderInvalid(
+            `Kalan net uzunluk (${fmt(L_net)} cm), tek bir donatı çapından (${fmt(d_cm)} cm) küçük veya eşit. Uzunluğu artırın veya paspayını azaltın.`
+          );
+          return;
+        }
+
+        // 2. Adım: Köşe donatılarının merkezleri (aksları) arasındaki toplam mesafe
+        // En dıştaki donatılar net bölgenin iki ucuna teğet yerleştirilir:
+        // Sol donatı merkezi = c + d/2, Sağ donatı merkezi = L - c - d/2
+        const L_aks = L_net - d_cm;
+
+        // 3. Adım: Gerekli aralık sayısı (n_aralık) ve donatı adedi (n)
+        // Eğer n adet donatı varsa, aralarında (n - 1) adet boşluk/aralık vardır.
+        // Akstan aksa mesafe: s = L_aks / (n - 1)
+        // Net aralık (yüzden yüze): a = s - d_cm = (L_net - n * d_cm) / (n - 1)
+        let exactIntervals = 0;
+        let intervals = 1;
+        let formulaExplanation = "";
+
+        if (spacingMode === "clear") {
+          // a <= maxS  =>  (L_net - n * d_cm) / (n - 1) <= maxS
+          // n = k + 1 (k = aralık sayısı)  =>  (L_net - (k + 1) * d_cm) / k <= maxS
+          // L_net - d_cm - k * d_cm <= k * maxS  =>  L_aks <= k * (maxS + d_cm)
+          // k >= L_aks / (maxS + d_cm)
+          exactIntervals = L_aks / (maxS + d_cm);
+          intervals = Math.max(1, Math.ceil(exactIntervals - 1e-9));
+          formulaExplanation = `k = ⌈ L<sub>aks</sub> / (a<sub>maks</sub> + Ø) ⌉ = ⌈ ${fmt(L_aks)} / (${fmt(maxS)} + ${fmt(d_cm)}) ⌉ = ⌈ ${fmt(exactIntervals, 3)} ⌉ = <strong>${intervals} aralık</strong>`;
+        } else {
+          // s <= maxS  =>  L_aks / k <= maxS  =>  k >= L_aks / maxS
+          exactIntervals = L_aks / maxS;
+          intervals = Math.max(1, Math.ceil(exactIntervals - 1e-9));
+          formulaExplanation = `k = ⌈ L<sub>aks</sub> / s<sub>maks</sub> ⌉ = ⌈ ${fmt(L_aks)} / ${fmt(maxS)} ⌉ = ⌈ ${fmt(exactIntervals, 3)} ⌉ = <strong>${intervals} aralık</strong>`;
+        }
+
+        const n = intervals + 1;
+
+        // 4. Adım: Gerçekleşen aks aralığı (s) ve net aralık (a)
+        const s_actual = L_aks / intervals;
+        const a_actual = s_actual - d_cm;
+
+        // TS 500 minimum temiz aralık kontrolü: a_min = max(2.5 cm, d_cm)
+        const a_min_ts500 = Math.max(2.5, d_cm);
+
+        // Özet kartlarını güncelle
+        resCount.textContent = `${n} adet`;
+        resRebarLabel.textContent = `${n} Ø${d_mm} (${intervals} eşit aralık)`;
+        resNetLen.textContent = `${fmt(L_net)} cm`;
+        resCoverSub.textContent = `${fmt(L)} − 2 × ${fmt(c)} cm paspayı`;
+
+        if (spacingMode === "clear") {
+          resActualSpacing.textContent = `${fmt(a_actual)} cm`;
+          resCenterSpacingSub.textContent = `Aks aralığı (s): ${fmt(s_actual)} cm`;
+        } else {
+          resActualSpacing.textContent = `${fmt(s_actual)} cm`;
+          resCenterSpacingSub.textContent = `Net aralık (a): ${fmt(a_actual)} cm`;
+        }
+
+        // Uyarı durumunu belirle
+        if (a_actual < 0) {
+          statusAlert.className = "alert danger";
+          statusAlert.textContent = `Hata: Seçilen kriterle donatılar üst üste biniyor (Net aralık: ${fmt(a_actual)} cm). Maksimum aralığı büyütün veya kesit uzunluğunu artırın.`;
+        } else if (a_actual < a_min_ts500) {
+          statusAlert.className = "alert warn";
+          statusAlert.textContent = `Dikkat (TS 500 Minimum Aralık): Oluşan net aralık (${fmt(a_actual)} cm), beton dökümü için önerilen minimum net aralıktan (${fmt(a_min_ts500)} cm) küçük. Donatı çapını artırıp adedi azaltmayı düşünebilirsiniz.`;
+        } else {
+          statusAlert.className = "alert ok";
+          statusAlert.textContent = `Uygun: ${n} adet Ø${d_mm} donatı yerleştirildiğinde net aralık a = ${fmt(a_actual)} cm (≤ ${fmt(maxS)} cm ve ≥ ${fmt(a_min_ts500)} cm) şartını sağlamaktadır.`;
+        }
+
+        // Adım adım açık hesap dökümünü oluştur
+        renderSteps({
+          L,
+          c,
+          totalCover,
+          L_net,
+          d_mm,
+          d_cm,
+          L_aks,
+          maxS,
+          exactIntervals,
+          intervals,
+          n,
+          s_actual,
+          a_actual,
+          a_min_ts500,
+          formulaExplanation
+        });
+
+        // SVG teknik çizimini oluştur
+        drawSchematic({ L, c, L_net, d_mm, d_cm, n, s_actual, a_actual });
+
+        // Kopyalama metni hazırla
+        lastSummaryText =
+          `Donatı Yerleşim Hesabı:\n` +
+          `• Toplam Uzunluk (L): ${fmt(L)} cm\n` +
+          `• Paspayı (c): ${fmt(c)} cm (İki taraf: ${fmt(totalCover)} cm)\n` +
+          `• Net Uzunluk (L_net): ${fmt(L)} - 2×${fmt(c)} = ${fmt(L_net)} cm\n` +
+          `• Seçilen Donatı: ${n} adet Ø${d_mm} (${intervals} aralık)\n` +
+          `• Gerçekleşen Net Aralık (a): ${fmt(a_actual)} cm\n` +
+          `• Gerçekleşen Aks Aralığı (s): ${fmt(s_actual)} cm`;
+      }
+
+      // Geçersiz durum ekranı
+      function renderInvalid(message) {
+        resCount.textContent = "—";
+        resRebarLabel.textContent = "Geçersiz girdi";
+        resNetLen.textContent = "—";
+        resCoverSub.textContent = "Değerleri kontrol edin";
+        resActualSpacing.textContent = "—";
+        resCenterSpacingSub.textContent = "—";
+        statusAlert.className = "alert danger";
+        statusAlert.textContent = message;
+        stepsContainer.innerHTML = `<div class="step">${message}</div>`;
+        svg.innerHTML = "";
+        const txt = createSvgEl("text", {
+          x: 350,
+          y: 125,
+          "text-anchor": "middle",
+          fill: "var(--text-subtle)",
+          "font-size": "14",
+          "font-weight": "600"
+        });
+        txt.textContent = "Çizim için geçerli ölçüler giriniz";
+        svg.appendChild(txt);
+      }
+
+      // Adım adım hesap dökümü render
+      function renderSteps(data) {
+        const {
+          L,
+          c,
+          totalCover,
+          L_net,
+          d_mm,
+          d_cm,
+          L_aks,
+          maxS,
+          intervals,
+          n,
+          s_actual,
+          a_actual,
+          a_min_ts500,
+          formulaExplanation
+        } = data;
+
+        const modeText = spacingMode === "clear" ? "Net aralık (a_maks)" : "Aks aralığı (s_maks)";
+
+        stepsContainer.innerHTML = `
+          <div class="step">
+            <div class="step-header">
+              <span>Adım 1: Paspayları Çıkarılarak Net Uzunluğun Bulunması</span>
+              <span>L<sub>net</sub></span>
+            </div>
+            <div>Toplam uzunluktan sol ve sağ paspayları (2 × c) çıkarılır:</div>
+            <div class="step-formula">
+              L<sub>net</sub> = L − (2 × c) = ${fmt(L)} − (2 × ${fmt(c)}) = ${fmt(L)} − ${fmt(totalCover)} = <strong>${fmt(L_net)} cm</strong>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-header">
+              <span>Adım 2: Uç Donatılar Arası Aks Mesafesi</span>
+              <span>L<sub>aks</sub></span>
+            </div>
+            <div>En dıştaki iki donatının merkezleri arasındaki mesafe, net uzunluktan iki yarım çap (1 tam çap Ø = ${fmt(d_cm)} cm) çıkarılarak bulunur:</div>
+            <div class="step-formula">
+              L<sub>aks</sub> = L<sub>net</sub> − Ø = ${fmt(L_net)} − ${fmt(d_cm)} = <strong>${fmt(L_aks)} cm</strong>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-header">
+              <span>Adım 3: Gerekli Aralık Sayısı (k) ve Donatı Adedi (n)</span>
+              <span>n = k + 1</span>
+            </div>
+            <div>${modeText} ≤ ${fmt(maxS)} cm koşulunu sağlamak için gereken minimum aralık sayısı yukarı yuvarlanır:</div>
+            <div class="step-formula">
+              ${formulaExplanation}<br/>
+              Donatı Adedi (n) = k + 1 = ${intervals} + 1 = <strong>${n} adet Ø${d_mm}</strong>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-header">
+              <span>Adım 4: Oluşan Gerçek Aralıkların Hesabı</span>
+              <span>s &amp; a</span>
+            </div>
+            <div>Seçilen ${n} adet donatı net kısma eşit aralıklarla dağıtıldığında oluşan değerler:</div>
+            <div class="step-formula">
+              Aks Aralığı (s) = L<sub>aks</sub> / k = ${fmt(L_aks)} / ${intervals} = <strong>${fmt(s_actual)} cm</strong><br/>
+              Net Aralık (a) = s − Ø = ${fmt(s_actual)} − ${fmt(d_cm)} = <strong>${fmt(a_actual)} cm</strong> &nbsp;(TS 500 Min. Net Aralık: ${fmt(a_min_ts500)} cm)
+            </div>
+          </div>
+        `;
+      }
+
+      // Ölçekli Teknik Çizim (SVG)
+      function drawSchematic({ L, c, L_net, d_mm, d_cm, n, s_actual, a_actual }) {
+        svg.innerHTML = "";
+
+        const viewW = 700;
+        const viewH = 250;
+        const padX = 56;
+        const drawW = viewW - padX * 2;
+
+        // Yatay ölçek (piksel / cm)
+        const scale = drawW / L;
+
+        // Beton kesit yüksekliği (görsel netlik için orantılı sınırlandırılmış)
+        const concreteH = Math.max(54, Math.min(82, scale * Math.max(d_cm * 3.5, 8)));
+        const concreteY = 92;
+        const concreteX = padX;
+
+        // 1. Beton dış dikdörtgeni
+        svg.appendChild(
+          createSvgEl("rect", {
+            x: concreteX,
+            y: concreteY,
+            width: drawW,
+            height: concreteH,
+            rx: 4,
+            fill: "var(--concrete)",
+            stroke: "var(--concrete-stroke)",
+            "stroke-width": "2"
+          })
+        );
+
+        // 2. Sol ve Sağ Paspayı (c) bölgeleri
+        const coverPx = c * scale;
+        if (coverPx > 0.5) {
+          // Sol paspayı
+          svg.appendChild(
+            createSvgEl("rect", {
+              x: concreteX,
+              y: concreteY,
+              width: coverPx,
+              height: concreteH,
+              fill: "var(--cover-fill)",
+              stroke: "var(--dim-line)",
+              "stroke-width": "1",
+              "stroke-dasharray": "4 3"
+            })
+          );
+          // Sağ paspayı
+          svg.appendChild(
+            createSvgEl("rect", {
+              x: concreteX + drawW - coverPx,
+              y: concreteY,
+              width: coverPx,
+              height: concreteH,
+              fill: "var(--cover-fill)",
+              stroke: "var(--dim-line)",
+              "stroke-width": "1",
+              "stroke-dasharray": "4 3"
+            })
+          );
+        }
+
+        // Etriye / Net bölge iç çerçeve çizgisi (ince kılavuz)
+        const netX = concreteX + coverPx;
+        const netW = L_net * scale;
+        svg.appendChild(
+          createSvgEl("rect", {
+            x: netX,
+            y: concreteY + 6,
+            width: Math.max(0, netW),
+            height: concreteH - 12,
+            rx: 6,
+            fill: "none",
+            stroke: "var(--concrete-stroke)",
+            "stroke-width": "1.2",
+            "stroke-dasharray": "3 3",
+            opacity: "0.65"
+          })
+        );
+
+        // 3. Donatı Daireleri (Ölçekli çap, minimum 4px görünürlük garantili)
+        const realRadiusPx = (d_cm / 2) * scale;
+        const drawRadiusPx = Math.max(4.5, Math.min(realRadiusPx, (concreteH - 18) / 2));
+        const barCenterY = concreteY + concreteH / 2;
+
+        const barPositionsX = [];
+        for (let i = 0; i < n; i++) {
+          const posCm = c + d_cm / 2 + i * s_actual;
+          const cx = concreteX + posCm * scale;
+          barPositionsX.push(cx);
+
+          // Aks merkez çizgisi (dikey ince çizgi)
+          svg.appendChild(
+            createSvgEl("line", {
+              x1: cx,
+              y1: barCenterY - drawRadiusPx - 8,
+              x2: cx,
+              y2: barCenterY + drawRadiusPx + 8,
+              stroke: "var(--dim-line)",
+              "stroke-width": "0.9",
+              opacity: "0.55"
+            })
+          );
+
+          // Donatı kesiti (daire)
+          svg.appendChild(
+            createSvgEl("circle", {
+              cx: cx,
+              cy: barCenterY,
+              r: drawRadiusPx,
+              fill: "var(--rebar-fill)",
+              stroke: "var(--rebar-stroke)",
+              "stroke-width": "1.5"
+            })
+          );
+
+          // Donatı numarası (kalabalık değilse göster)
+          if (n <= 18) {
+            const numLabel = createSvgEl("text", {
+              x: cx,
+              y: concreteY - 8,
+              "text-anchor": "middle",
+              fill: "var(--text-subtle)",
+              "font-size": "10",
+              "font-weight": "700"
+            });
+            numLabel.textContent = i + 1;
+            svg.appendChild(numLabel);
+          }
+        }
+
+        // 4. Ölçü Çizgileri Yardımcısı
+        function drawDimLine(x1, x2, y, label, color = "var(--dim-line)", bold = false) {
+          if (Math.abs(x2 - x1) < 2) return;
+          // Yatay çizgi
+          svg.appendChild(
+            createSvgEl("line", {
+              x1,
+              y1: y,
+              x2,
+              y2: y,
+              stroke: color,
+              "stroke-width": bold ? "1.6" : "1.2"
+            })
+          );
+          // Uç tikler
+          [x1, x2].forEach((x) => {
+            svg.appendChild(
+              createSvgEl("line", {
+                x1: x,
+                y1: y - 5,
+                x2: x,
+                y2: y + 5,
+                stroke: color,
+                "stroke-width": bold ? "1.6" : "1.2"
+              })
+            );
+          });
+          // Etiket
+          const midX = (x1 + x2) / 2;
+          const txt = createSvgEl("text", {
+            x: midX,
+            y: y - 6,
+            "text-anchor": "middle",
+            fill: color,
+            "font-size": bold ? "11.5" : "10.5",
+            "font-weight": bold ? "700" : "600"
+          });
+          txt.textContent = label;
+          svg.appendChild(txt);
+        }
+
+        // Üst Ölçü 1: Toplam Uzunluk (L)
+        drawDimLine(concreteX, concreteX + drawW, 30, `Toplam Uzunluk L = ${fmt(L)} cm`, "var(--text)", true);
+
+        // Üst Ölçü 2: Net Uzunluk (L_net) ve Paspayları (c)
+        const dimY2 = 62;
+        if (coverPx >= 24) {
+          drawDimLine(concreteX, netX, dimY2, `c=${fmt(c)}`, "var(--dim-line)");
+          drawDimLine(netX + netW, concreteX + drawW, dimY2, `c=${fmt(c)}`, "var(--dim-line)");
+        } else if (coverPx > 0) {
+          // Paspayı darsa dışarıya etiket yaz
+          const leftTxt = createSvgEl("text", {
+            x: concreteX - 4,
+            y: dimY2 - 4,
+            "text-anchor": "end",
+            fill: "var(--dim-line)",
+            "font-size": "10",
+            "font-weight": "600"
+          });
+          leftTxt.textContent = `c=${fmt(c)}`;
+          svg.appendChild(leftTxt);
+
+          const rightTxt = createSvgEl("text", {
+            x: concreteX + drawW + 4,
+            y: dimY2 - 4,
+            "text-anchor": "start",
+            fill: "var(--dim-line)",
+            "font-size": "10",
+            "font-weight": "600"
+          });
+          rightTxt.textContent = `c=${fmt(c)}`;
+          svg.appendChild(rightTxt);
+        }
+
+        drawDimLine(netX, netX + netW, dimY2, `Net Kısım L_net = ${fmt(L_net)} cm`, "var(--primary)", true);
+
+        // Alt Ölçü: İlk iki donatı arasındaki örnek aralık (s veya a)
+        const bottomDimY = concreteY + concreteH + 34;
+        if (barPositionsX.length >= 2) {
+          const xA = barPositionsX[0];
+          const xB = barPositionsX[1];
+
+          // Uzatma çizgileri
+          [xA, xB].forEach((x) => {
+            svg.appendChild(
+              createSvgEl("line", {
+                x1: x,
+                y1: barCenterY + drawRadiusPx + 4,
+                x2: x,
+                y2: bottomDimY + 4,
+                stroke: "var(--dim-line)",
+                "stroke-width": "0.9",
+                "stroke-dasharray": "2 2"
+              })
+            );
+          });
+
+          const spacingText =
+            spacingMode === "clear"
+              ? `a = ${fmt(a_actual)} cm (s = ${fmt(s_actual)} cm)`
+              : `s = ${fmt(s_actual)} cm (a = ${fmt(a_actual)} cm)`;
+
+          // Eğer ilk iki çubuk arası dar ise etiketi ortala veya sağa taşır
+          const spanPx = xB - xA;
+          if (spanPx >= 115) {
+            drawDimLine(xA, xB, bottomDimY, spacingText, "var(--primary)", true);
+          } else {
+            drawDimLine(xA, xB, bottomDimY, "", "var(--primary)", true);
+            const labelEl = createSvgEl("text", {
+              x: Math.max(padX + 70, (xA + xB) / 2),
+              y: bottomDimY + 16,
+              "text-anchor": "middle",
+              fill: "var(--primary)",
+              "font-size": "11",
+              "font-weight": "700"
+            });
+            labelEl.textContent = spacingText;
+            svg.appendChild(labelEl);
+          }
+        }
+
+        // Sağ alt donatı özet etiketi
+        const footerLabel = createSvgEl("text", {
+          x: concreteX + drawW,
+          y: viewH - 12,
+          "text-anchor": "end",
+          fill: "var(--text-muted)",
+          "font-size": "11",
+          "font-weight": "700"
+        });
+        footerLabel.textContent = `Yerleşim: ${n} Ø${d_mm}`;
+        svg.appendChild(footerLabel);
+      }
+
+      // Olay Dinleyicileri
+      [lengthInput, coverInput, diameterSelect, maxSpacingInput].forEach((el) => {
+        el.addEventListener("input", calculateAndRender);
+        el.addEventListener("change", calculateAndRender);
+      });
+
+      [modeClearBtn, modeCenterBtn].forEach((btn) => {
+        btn.addEventListener("click", () => {
+          spacingMode = btn.dataset.mode;
+          modeClearBtn.classList.toggle("active", spacingMode === "clear");
+          modeCenterBtn.classList.toggle("active", spacingMode === "center");
+          calculateAndRender();
+        });
+      });
+
+      resetBtn.addEventListener("click", () => {
+        lengthInput.value = "50";
+        coverInput.value = "3";
+        diameterSelect.value = "12";
+        maxSpacingInput.value = "20";
+        spacingMode = "clear";
+        modeClearBtn.classList.add("active");
+        modeCenterBtn.classList.remove("active");
+        calculateAndRender();
+        showToast("Varsayılan değerlere dönüldü");
+      });
+
+      copyBtn.addEventListener("click", () => {
+        if (!lastSummaryText) return;
+        const ta = document.createElement("textarea");
+        ta.value = lastSummaryText;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast("Hesap özeti panoya kopyalandı");
+        } catch (err) {
+          showToast("Kopyalama başarısız oldu");
+        }
+        document.body.removeChild(ta);
+      });
+
+      // Sayfa yüklendiğinde ilk hesaplamayı çalıştır
+      window.addEventListener("DOMContentLoaded", calculateAndRender);
+      calculateAndRender();
+    })();
+  </script>
+</body>
+</html>
